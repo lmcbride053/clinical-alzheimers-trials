@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: clinical_trials_raw
+    database: "{{ env_var('DBT_GCP_PROJECT', 'your-project-id') }}"   # replace default with your actual GCP project ID, or set the env var
+    schema: clinical_trials_raw
+    tables:
+      - name: raw_studies
+        description: >
+          Raw Alzheimer's disease clinical trial records loaded directly
+          from the ClinicalTrials.gov API v2, one row per study, JSON
+          structure preserved as-is (nested protocolSection). Loaded via
+          `bq load` with --autodetect -- this table is intentionally
+          unmodeled; all cleaning/flattening happens in staging models.

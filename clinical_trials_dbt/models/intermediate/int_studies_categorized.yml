@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: int_studies_categorized
+    description: >
+      One row per study (same grain as stg_studies), with derived
+      categorizations added for each of the three analytical questions:
+      outcome_category (question 1), phase_group (question 2), and
+      trial_duration_days/start_year (question 3).
+    columns:
+      - name: nct_id
+        tests:
+          - unique
+          - not_null
+
+      - name: outcome_category
+        description: >
+          STOPPED_EARLY (terminated/withdrawn/suspended), COMPLETED,
+          ACTIVE_OR_PENDING, or UNKNOWN_OTHER. Feeds question 1
+          (termination/failure analysis).
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['STOPPED_EARLY', 'COMPLETED', 'ACTIVE_OR_PENDING', 'UNKNOWN_OTHER']
+
+      - name: phase_group
+        description: >
+          Cleaned phase category -- EARLY_PHASE1 merged into PHASE1,
+          NA and NO_PHASES_FIELD kept distinct. Feeds question 2
+          (phase-classified vs. non-phase characterization).
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['PHASE1', 'PHASE2', 'PHASE3', 'PHASE4', 'NA', 'NO_PHASES_FIELD', 'OTHER']
+
+      - name: trial_duration_days
+        description: >
+          Days between start_date and completion_date. NULL where either
+          date is missing -- expected and fine, question 3's queries
+          should filter to non-null explicitly rather than treating NULL
+          as zero.
+
+      - name: start_year
+        description: Calendar year extracted from start_date. Feeds question 3's year-cohort trend analysis.

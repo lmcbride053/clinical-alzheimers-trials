@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# dbt
+clinical_trials_dbt/target/
+clinical_trials_dbt/logs/
+clinical_trials_dbt/dbt_packages/
+logs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Raw extracted data (regenerable via extract_alzheimers_trials.py)
+alzheimers_trials_raw.ndjson
+sample_studies.json
+
+# GCP credentials — never commit these
+service-account*.json
+*-key.json
+.dbt/

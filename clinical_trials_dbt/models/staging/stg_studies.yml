@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: stg_studies
+    description: >
+      One row per clinical trial study, flattened from the raw nested
+      ClinicalTrials.gov JSON. Grain: one row per NCT ID.
+    columns:
+      - name: nct_id
+        description: The unique ClinicalTrials.gov study identifier.
+        tests:
+          - unique
+          - not_null
+
+      - name: brief_title
+        description: The study's short title.
+        tests:
+          - not_null
+
+      - name: overall_status
+        description: >
+          Current recruitment/completion status (e.g. COMPLETED,
+          RECRUITING, TERMINATED, WITHDRAWN).
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['COMPLETED', 'RECRUITING', 'NOT_YET_RECRUITING',
+                          'TERMINATED', 'WITHDRAWN', 'UNKNOWN', 'SUSPENDED',
+                          'ACTIVE_NOT_RECRUITING', 'ENROLLING_BY_INVITATION',
+                          'WITHHELD', 'AVAILABLE', 'NO_LONGER_AVAILABLE',
+                          'TEMPORARILY_NOT_AVAILABLE', 'APPROVED_FOR_MARKETING']
+              # Full enum per ClinicalTrials.gov API v2 docs -- if this
+              # test fails, it means the API returned a status value not
+              # accounted for here, worth investigating rather than
+              # silently ignoring.
+
+      - name: lead_sponsor_class
+        description: >
+          Sponsor category (INDUSTRY, OTHER, NIH, FED, OTHER_GOV, etc.)
+        tests:
+          - not_null
+
+      - name: primary_phase
+        description: >
+          First listed trial phase, or NO_PHASES_FIELD if the study has
+          no phases at all (typically observational studies). The
+          literal value "NA" means an interventional study with no
+          applicable phase -- distinct from NO_PHASES_FIELD.
+
+      - name: is_phase_classified
+        description: >
+          True if the study has a real phase (PHASE1-4), false for
+          NO_PHASES_FIELD or NA. Directly supports analytical question 2
+          (phase-classified vs. non-phase trial characterization).
+
+      - name: enrollment_count
+        description: Target or actual enrollment count, where reported.
+
+      - name: start_date
+        description: Study start date.
+
+      - name: completion_date
+        description: Study completion date (actual or estimated).
+
+      - name: study_first_submit_date
+        description: Date the study was first submitted to the registry.

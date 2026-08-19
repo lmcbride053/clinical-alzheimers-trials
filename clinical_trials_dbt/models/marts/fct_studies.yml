@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: fct_studies
+    description: >
+      The final analysis-ready fact table for the Alzheimer's clinical
+      trials project -- one row per study. This is the table the three
+      analytical questions query directly. Analysts/BI tools should
+      point here, not at staging or intermediate models.
+    columns:
+      - name: nct_id
+        description: Unique study identifier, primary key of this table.
+        tests:
+          - unique
+          - not_null
